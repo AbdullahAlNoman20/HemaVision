@@ -4,31 +4,206 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HemaVision Report — {{ report_id }}</title>
+  <title>HemaDx AI Report — {{ report_id }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+4:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
   <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.20.1"></script>
   <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.26.0"></script>
+  <style>
+    :root {
+      --navy: #0d2b6b;
+      --blue: #1d6ff2;
+      --sky: #0ea5e9;
+      --purple: #7c3aed;
+      --green: #0a9f6a;
+      --red: #d93a5b;
+      --ink: #0f1b3d;
+      --muted: #5b6785;
+      --line: #dfe5f3;
+      --soft: #f3f6fd;
+      --grad: linear-gradient(135deg, var(--sky) 0%, var(--blue) 45%, var(--purple) 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      background: #e9edf7; color: var(--ink); line-height: 1.5; padding: 24px 12px 40px;
+      -webkit-font-smoothing: antialiased;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    #rpt {
+      max-width: 210mm; margin: 0 auto; background: #fff; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 20px 60px -25px rgba(13,43,107,.45);
+    }
+
+    /* ---------- HEADER ---------- */
+    .rpt-header { position: relative; padding: 18px 28px 14px; border-bottom: 4px solid transparent;
+      border-image: var(--grad) 1; background: #fff; }
+    .head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .head-logo-bmu { height: 84px; width: auto; display: block; flex-shrink: 0; }
+    .head-logo-hx { height: 84px; width: auto; display: block; flex-shrink: 0; }
+    .head-center { flex: 1; text-align: center; }
+    .dept-line { font-weight: 700; letter-spacing: .01em; }
+    .dept-red { color: var(--red); font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; }
+    .dept-black { color: var(--ink); font-size: 21px; margin: 2px 0; }
+    .dept-green { color: var(--green); font-size: 15px; }
+    .dept-address { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .report-type-wrap { text-align: center; margin-top: 12px; }
+    .report-type-badge {
+      display: inline-block; padding: 6px 22px; border-radius: 999px; color: #fff; background: var(--grad);
+      font-size: 12px; font-weight: 700; letter-spacing: .14em;
+    }
+
+    .rpt-body { padding: 20px 28px 8px; }
+
+    /* ---------- META ---------- */
+    .meta-row { display: grid; grid-template-columns: 1.2fr 1fr 1.6fr; gap: 12px; margin-bottom: 16px; }
+    .meta-block { background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--purple);
+      border-radius: 8px; padding: 9px 12px; }
+    .meta-date { border-left-color: var(--blue); }
+    .meta-physician { border-left-color: var(--green); }
+    .meta-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--purple); }
+    .meta-label-blue { color: var(--blue); }
+    .meta-label-green { color: var(--green); }
+    .meta-value { font: 700 13px 'JetBrains Mono', monospace; color: var(--ink); margin-top: 2px; word-break: break-all; }
+    .meta-value-blue { color: var(--navy); }
+    .meta-value-green { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: var(--ink); }
+    .meta-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* ---------- PANELS ---------- */
+    .panel-header {
+      font-size: 11.5px; font-weight: 700; letter-spacing: .12em; color: #fff; padding: 8px 14px;
+      border-radius: 8px 8px 0 0;
+    }
+    .panel-header-blue { background: linear-gradient(90deg, var(--blue), var(--sky)); }
+    .panel-header-green { background: linear-gradient(90deg, var(--green), #19c28a); }
+    .panel-header-red { background: linear-gradient(90deg, var(--red), #f0627f); }
+    .panel-header-purple { background: linear-gradient(90deg, var(--purple), #a855f7); }
+    .panel-body { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; padding: 10px; }
+
+    /* ---------- PATIENT ---------- */
+    .patient-box { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+    .patient-header { background: var(--navy); color: #fff; font-size: 11.5px; font-weight: 700;
+      letter-spacing: .12em; padding: 8px 14px; }
+    .patient-fields { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 14px; padding: 12px 14px 14px; }
+    .field-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; margin-bottom: 4px; }
+    .field-label-purple { color: var(--purple); }
+    .field-label-red { color: var(--red); }
+    .field-label-green { color: var(--green); }
+    .hv-field {
+      width: 100%; border: 0; border-bottom: 2px solid var(--line); background: transparent;
+      padding: 5px 2px; font: 500 14px 'Inter', 'Hind Siliguri', sans-serif; color: var(--ink); outline: none;
+    }
+    .field-purple:focus { border-color: var(--purple); }
+    .field-red:focus { border-color: var(--red); }
+    .field-green:focus { border-color: var(--green); }
+
+    /* ---------- SUMMARY ---------- */
+    .summary-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 16px; align-items: start; }
+    .marker-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .marker-table th {
+      font-size: 10.5px; letter-spacing: .08em; color: var(--navy); text-align: left;
+      padding: 7px 8px; border-bottom: 2px solid var(--navy);
+    }
+    .marker-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    .marker-table td:first-child { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; }
+    .marker-table th.th-center, .td-center { text-align: center; }
+    .td-center { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+    .row-blue { background: rgba(29,111,242,.045); }
+    .row-green { background: rgba(10,159,106,.045); }
+    .status {
+      display: inline-block; min-width: 46px; padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: .06em; text-align: center; color: #fff;
+    }
+    .status-pos { background: var(--green); }
+    .status-neg { background: #8b95b3; }
+    .legend { font-size: 10.5px; color: var(--muted); margin-top: 8px; }
+
+    /* ---------- INTERPRETATION ---------- */
+    .interpretation-block { margin-bottom: 16px; }
+    .interpretation-body {
+      border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px;
+      padding: 16px 18px; font-size: 17px; font-weight: 700; color: var(--navy);
+      background: linear-gradient(135deg, rgba(14,165,233,.06), rgba(124,58,237,.06));
+    }
+
+    /* ---------- Rx ---------- */
+    .rx-section { margin-bottom: 16px; page-break-inside: avoid; }
+    .rx-body { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; padding: 12px 16px 10px; }
+    .rx-top { display: flex; align-items: flex-end; gap: 18px; }
+    .rx-symbol { font-size: 38px; font-weight: 700; color: var(--purple); line-height: 1; }
+    .rx-patient-strip { flex: 1; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+    .rx-label { font-size: 9.5px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+    .rx-line-short { border-bottom: 1px solid #aab3cc; height: 20px; }
+    .rx-date { font: 700 12.5px 'JetBrains Mono', monospace; height: 20px; padding-top: 3px; }
+    .rx-lines { margin-top: 10px; }
+    .rx-line { border-bottom: 1px solid #c9d0e4; height: 30px; }
+    .rx-footer { margin-top: 8px; font-size: 10.5px; color: var(--muted); text-align: right; }
+
+    /* ---------- DISCLAIMER / SIGN ---------- */
+    .disclaimer-box {
+      border: 1px solid #f3d9a4; background: #fff9ec; border-radius: 8px; padding: 10px 14px;
+      font-size: 10.5px; color: #6b5a2e; margin-bottom: 14px; page-break-inside: avoid;
+    }
+    .disclaimer-title { font-weight: 800; color: #b7791f; margin-bottom: 3px; font-size: 11.5px; }
+    .disclaimer-footer { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e7cf9a; font-size: 10.5px; }
+    .dc-purple { color: var(--purple); font-weight: 700; }
+    .dc-blue { color: var(--blue); font-weight: 700; }
+
+    .signature-row { display: flex; justify-content: flex-end; margin: 6px 0 18px; page-break-inside: avoid; }
+    .signature-block { width: 240px; text-align: center; }
+    .signature-space { height: 46px; }
+    .signature-line { border-top: 1.5px solid var(--ink); }
+    .signature-name { font-weight: 700; font-size: 13.5px; margin-top: 4px; }
+    .signature-desig, .signature-inst { font-size: 11.5px; color: var(--muted); }
+
+    .rpt-footer {
+      display: flex; justify-content: space-between; gap: 8px; padding: 10px 28px;
+      background: var(--grad); color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .08em;
+    }
+    .footer-mid { font-weight: 800; }
+
+    /* ---------- ACTIONS ---------- */
+    .print-btn-wrap { text-align: center; margin-top: 18px; }
+    .print-btn-wrap button {
+      border: 0; cursor: pointer; padding: 12px 28px; border-radius: 12px; color: #fff; background: var(--grad);
+      font: 700 14px 'Inter', sans-serif; box-shadow: 0 12px 26px -12px rgba(29,111,242,.8);
+    }
+    .link-back { font-size: 14px; font-weight: 600; color: var(--blue); text-decoration: none; }
+
+    @media (max-width: 720px) {
+      .head-row { flex-direction: column; text-align: center; }
+      .meta-row, .summary-row, .patient-fields, .rx-patient-strip { grid-template-columns: 1fr; }
+    }
+
+    @page { size: A4; margin: 8mm; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      #rpt { box-shadow: none; border-radius: 0; max-width: 100%; }
+      .no-print { display: none !important; }
+      .hv-field { border-bottom: 1px solid #888; }
+    }
+  </style>
 </head>
 <body>
 
 <div id="rpt">
 
   <div class="rpt-header">
-    <div class="dna-line dna-left"></div>
-    <div class="dna-line dna-right"></div>
+    <div class="head-row">
+      <img class="head-logo-bmu" src="{{ url_for('static', filename='img/logo2.png') }}" alt="Bangladesh Medical University" onerror="this.style.visibility='hidden'">
+      <div class="head-center">
+        <div class="dept-line dept-red">Department of Pediatric Hematology and Oncology</div>
+        <div class="dept-line dept-black">বাংলাদেশ মেডিকেল বিশ্ববিদ্যালয়</div>
+        <div class="dept-line dept-green">Bangladesh Medical University</div>
+        <div class="dept-address">{{ doctor.location }}</div>
+      </div>
+      <img class="head-logo-hx" src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="HemaDx AI" onerror="this.style.visibility='hidden'">
+    </div>
 
-    <div class="logo-badge">HemaVision ML · V-01</div>
-
-    <div class="dept-line dept-red">Department of Pediatric Hematology and Oncology</div>
-    <div class="dept-line dept-black">বাংলাদেশ মেডিকেল বিশ্ববিদ্যালয়</div>
-    <div class="dept-line dept-green">Bangladesh Medical University</div>
-    <div class="dept-address">{{ doctor.location }}</div>
-
-    <div class="report-type-badge-wrap">
-      <span class="report-type-badge">⬡ FLOWCYTOMETRY REPORT</span>
+    <div class="report-type-wrap">
+      <span class="report-type-badge">FLOW CYTOMETRY REPORT</span>
     </div>
   </div>
 
@@ -72,19 +247,34 @@
       <div class="table-panel">
         <div class="panel-header panel-header-blue">MARKER SUMMARY TABLE</div>
         <div class="panel-body">
+          {# Positivity cut-off — must match THRESHOLD in processing/interpreter.py #}
+          {% set threshold = 20 %}
           <table class="marker-table">
             <thead>
-              <tr><th>MARKER</th><th>% EXPRESSION</th></tr>
+              <tr>
+                <th>MARKER</th>
+                <th class="th-center">% EXPRESSION</th>
+                <th class="th-center">STATUS</th>
+              </tr>
             </thead>
             <tbody>
               {% for m in markers %}
+              {% set pct = m["Sum Percent"]|float(0) %}
               <tr class="{{ 'row-blue' if loop.index0 % 2 == 0 else 'row-green' }}">
                 <td>{{ m["Marker"] }}</td>
-                <td class="td-center">{{ "%.2f"|format(m["Sum Percent"]) }}</td>
+                <td class="td-center">{{ "%.2f"|format(pct) }}</td>
+                <td class="td-center">
+                  {% if pct >= threshold %}
+                    <span class="status status-pos">Pos</span>
+                  {% else %}
+                    <span class="status status-neg">Neg</span>
+                  {% endif %}
+                </td>
               </tr>
               {% endfor %}
             </tbody>
           </table>
+          <div class="legend">Pos = expression ≥ {{ threshold }}% &nbsp;·&nbsp; Neg = expression &lt; {{ threshold }}%</div>
         </div>
       </div>
 
@@ -97,7 +287,7 @@
     </div>
 
     <div class="interpretation-block">
-      <div class="panel-header panel-header-red">FINAL INTERPRETATION & DIAGNOSIS</div>
+      <div class="panel-header panel-header-red">FINAL INTERPRETATION &amp; DIAGNOSIS</div>
       <div class="interpretation-body">{{ interpretation }}</div>
     </div>
 
@@ -129,7 +319,7 @@
         </div>
 
         <div class="rx-footer">
-          <span>HemaVision V-01 &nbsp;·&nbsp; BMU Pediatric Hematology</span>
+          <span>HemaDx AI &nbsp;·&nbsp; BMU Pediatric Hematology</span>
         </div>
       </div>
     </div>
@@ -141,7 +331,7 @@
       All interpretations must be reviewed and validated by a licensed hematologist or oncologist before any clinical decision is made.
       The system may produce errors in cases involving atypical marker expression, data quality issues, or rare leukemia subtypes.
       <div class="disclaimer-footer">
-        <span class="dc-purple">HemaVision – V-01</span> &nbsp;·&nbsp;
+        <span class="dc-purple">HemaDx AI</span> &nbsp;·&nbsp;
         Developed by: <span class="dc-blue">Abdullah Al Noman</span> &amp; <span class="dc-blue">Nushrat Jahan Mila</span>
         &nbsp;·&nbsp; AI/ML Engineer &nbsp;·&nbsp; DIU-CSE
       </div>
@@ -161,14 +351,14 @@
 
   <div class="rpt-footer">
     <span>BMU · DHAKA-1000, BANGLADESH</span>
-    <span class="footer-mid">HemaVision V-01</span>
+    <span class="footer-mid">HemaDx AI</span>
     <span>ML-IMMUNOPHENOTYPING · DIU-CSE</span>
   </div>
 
 </div>
 
 <div class="no-print print-btn-wrap">
-  <button onclick="window.print()">🖨 PRINT REPORT</button>
+  <button type="button" onclick="window.print()">🖨 PRINT REPORT</button>
 </div>
 <div class="no-print print-btn-wrap">
   <a href="{{ url_for('analyze') }}" class="link-back">← New Upload</a>

@@ -4,30 +4,155 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI-Powered Hematology Care</title>
+  <title>HemaDx AI — Smarter Hematology Diagnostics</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0d2b6b;
+      --blue: #1d6ff2;
+      --sky: #0ea5e9;
+      --purple: #7c3aed;
+      --magenta: #a855f7;
+      --ink: #0f1b3d;
+      --muted: #5b6785;
+      --line: #e4e9f5;
+      --bg: #f5f7fd;
+      --card: #ffffff;
+      --grad: linear-gradient(135deg, var(--sky) 0%, var(--blue) 45%, var(--purple) 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .bg-grid {
+      position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(600px 400px at 85% -5%, rgba(124,58,237,.14), transparent 70%),
+        radial-gradient(600px 400px at 0% 0%, rgba(14,165,233,.14), transparent 70%),
+        linear-gradient(rgba(29,111,242,.045) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(90deg, rgba(29,111,242,.045) 1px, transparent 1px) 0 0 / 40px 40px,
+        var(--bg);
+    }
+    a { text-decoration: none; color: inherit; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 1120px; margin: 0 auto; padding: 18px 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 46px; width: auto; display: block; border-radius: 8px; }
+    .brand-divider { width: 1px; height: 30px; background: var(--line); }
+    .brand img.bmu { height: 44px; }
+    .nav-cta {
+      background: var(--grad); color: #fff; font-weight: 600; font-size: 14px;
+      padding: 10px 20px; border-radius: 999px;
+      box-shadow: 0 8px 20px -8px rgba(29,111,242,.6);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -8px rgba(124,58,237,.6); }
+
+    .banner { max-width: 880px; margin: 0 auto; padding: 56px 24px 40px; text-align: center; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--purple); background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.25);
+    }
+    .banner h1 {
+      font-size: clamp(30px, 5vw, 52px); line-height: 1.15; font-weight: 800;
+      margin: 20px 0 16px; letter-spacing: -.02em; color: var(--navy);
+    }
+    .banner h1 span, .grad-text {
+      background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .subtitle { color: var(--muted); font-size: 17px; max-width: 640px; margin: 0 auto 30px; }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--grad); color: #fff; font-weight: 600; font-size: 16px;
+      padding: 15px 30px; border-radius: 14px;
+      box-shadow: 0 14px 30px -12px rgba(29,111,242,.7);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -12px rgba(124,58,237,.7); }
+
+    .doctor-section, .services-section { max-width: 1120px; margin: 0 auto; padding: 24px; }
+    .doctor-card {
+      display: flex; gap: 28px; align-items: center;
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      padding: 28px; box-shadow: 0 20px 50px -30px rgba(13,43,107,.35);
+      position: relative; overflow: hidden;
+    }
+    .doctor-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--grad); }
+    .doctor-photo {
+      width: 140px; height: 140px; border-radius: 20px; object-fit: cover; flex-shrink: 0;
+      border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue);
+    }
+    .doctor-tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+    .doctor-info h2 { font-size: 26px; color: var(--navy); margin: 4px 0; }
+    .doctor-designation { font-weight: 600; color: var(--purple); }
+    .doctor-institute { color: var(--muted); font-size: 14px; margin-top: 2px; }
+    .expertise-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .expertise-chip {
+      font-size: 12.5px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+      background: rgba(29,111,242,.08); color: var(--navy); border: 1px solid rgba(29,111,242,.2);
+    }
+
+    .section-title { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 18px; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .service-card {
+      position: relative; background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 22px; transition: transform .15s, box-shadow .15s;
+    }
+    .service-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(13,43,107,.4); }
+    .service-card.live { border-color: transparent; background:
+      linear-gradient(#fff, #fff) padding-box, var(--grad) border-box; border: 1.5px solid transparent; }
+    .service-status { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+    .live-status { color: #0a9f6a; margin-left: 14px; }
+    .live-dot {
+      position: absolute; top: 27px; left: 22px; width: 8px; height: 8px; border-radius: 50%;
+      background: #0a9f6a; box-shadow: 0 0 0 0 rgba(10,159,106,.6); animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(10,159,106,0); } 100% { box-shadow: 0 0 0 0 rgba(10,159,106,0); } }
+    .service-card h3 { font-size: 17px; color: var(--navy); margin: 10px 0 6px; }
+    .service-card p { font-size: 14px; color: var(--muted); }
+    .service-link { display: inline-block; margin-top: 14px; font-weight: 700; font-size: 14px; color: var(--blue); }
+
+    .foot { text-align: center; padding: 36px 24px 44px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 640px) {
+      .doctor-card { flex-direction: column; text-align: center; }
+      .expertise-list { justify-content: center; }
+      .brand-divider, .brand img.bmu { display: none; }
+    }
+  </style>
 </head>
 <body>
   <div class="bg-grid"></div>
 
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">Hv</span>
-      <span class="brand-name">HemaVision</span>
-    </div>
+    <a href="{{ url_for('home') }}" class="brand" aria-label="HemaDx AI Home">
+      <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="HemaDx AI" onerror="this.style.display='none'">
+      <span class="brand-divider"></span>
+      <img class="bmu" src="{{ url_for('static', filename='img/logo2.png') }}" alt="Bangladesh Medical University" onerror="this.style.display='none'">
+    </a>
     <nav class="nav-links">
       <a href="{{ url_for('analyze') }}" class="nav-cta">Live Analyzer</a>
     </nav>
   </header>
 
   <section class="banner">
-    <span class="badge">Intelligent AI Doctor Platform</span>
-    <h1>Dr. Momena Begum's<br>AI-Powered Hematology Suite</h1>
+    <span class="badge">Smarter Hematology Diagnostics</span>
+    <h1>Dr. Momena Begum's<br><span>AI-Powered Hematology Suite</span></h1>
     <p class="subtitle">নির্ভুল, দ্রুত এবং সাশ্রয়ী ইমিউনোফেনোটাইপিং বিশ্লেষণ — একজন বিশেষজ্ঞ হেমাটোলজিস্টের তত্ত্বাবধানে তৈরি এআই সিস্টেম দিয়ে।</p>
     <a href="{{ url_for('analyze') }}" class="hero-cta">
-      <span>HemaVision রিপোর্ট এনালাইজ করুন</span>
+      <span>HemaDx AI দিয়ে রিপোর্ট এনালাইজ করুন</span>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
   </section>
@@ -55,7 +180,7 @@
       <div class="service-card live">
         <span class="live-dot"></span>
         <span class="service-status live-status">LIVE NOW</span>
-        <h3>HemaVision — Immunophenotyping AI</h3>
+        <h3>HemaDx AI — Immunophenotyping</h3>
         <p>Flow cytometry রিপোর্ট থেকে স্বয়ংক্রিয় লিউকেমিয়া লিনিয়েজ ইন্টারপ্রিটেশন।</p>
         <a href="{{ url_for('analyze') }}" class="service-link">Try Now →</a>
       </div>
@@ -71,7 +196,7 @@
   </section>
 
   <footer class="foot">
-    <span>© {{ doctor.institute }} · HemaVision V-01 · AI Diagnostic Platform</span>
+    <span>© {{ doctor.institute }} · HemaDx AI · AI Diagnostic Platform</span>
   </footer>
 </body>
 </html>
