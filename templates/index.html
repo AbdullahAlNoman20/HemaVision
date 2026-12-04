@@ -1,105 +1,79 @@
 <!-- templates/index.html -->
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HemaDx AI — Report Upload</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #0d2b6b;
-      --blue: #1d6ff2;
-      --sky: #0ea5e9;
-      --purple: #7c3aed;
+      --navy: #0b2a6b;
+      --blue: #1565d8;
+      --red: #e11d48;
+      --green: #0f9d58;
+      --purple: #7e3ff2;
       --ink: #0f1b3d;
       --muted: #5b6785;
-      --line: #e4e9f5;
-      --bg: #f5f7fd;
-      --card: #ffffff;
-      --danger: #d93a5b;
-      --grad: linear-gradient(135deg, var(--sky) 0%, var(--blue) 45%, var(--purple) 100%);
+      --line: #e3e8f4;
+      --grid: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M8 0V40M16 0V40M24 0V40M32 0V40M0 8H40M0 16H40M0 24H40M0 32H40' fill='none' stroke='%23fff1f4' stroke-width='1'/%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23fde2e8' stroke-width='1'/%3E%3C/svg%3E");
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
-      color: var(--ink); background: var(--bg); min-height: 100vh; line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    .bg-grid {
-      position: fixed; inset: 0; z-index: -1;
-      background:
-        radial-gradient(600px 400px at 85% -5%, rgba(124,58,237,.14), transparent 70%),
-        radial-gradient(600px 400px at 0% 0%, rgba(14,165,233,.14), transparent 70%),
-        linear-gradient(rgba(29,111,242,.045) 1px, transparent 1px) 0 0 / 40px 40px,
-        linear-gradient(90deg, rgba(29,111,242,.045) 1px, transparent 1px) 0 0 / 40px 40px,
-        var(--bg);
+      font-family: 'Inter', system-ui, sans-serif; color: var(--ink);
+      background: #fff var(--grid); min-height: 100vh; line-height: 1.6; -webkit-font-smoothing: antialiased;
     }
     a { text-decoration: none; color: inherit; }
-    .shell { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    img { mix-blend-mode: multiply; }
 
-    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { height: 44px; width: auto; display: block; border-radius: 8px; }
-    .brand-divider { width: 1px; height: 28px; background: var(--line); }
+    .topbar { background: #fff; border-bottom: 4px solid var(--red); }
+    .topbar-in { max-width: 1000px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand img { height: 48px; width: auto; display: block; }
+    .brand-divider { width: 2px; height: 32px; background: var(--line); }
     .badge {
       padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      letter-spacing: .08em; text-transform: uppercase;
-      color: var(--purple); background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.25);
+      letter-spacing: .08em; text-transform: uppercase; color: var(--red); background: #fff; border: 2px solid var(--red);
     }
 
-    .hero { text-align: center; padding: 36px 0 26px; }
-    .hero h1 {
-      font-size: clamp(26px, 4.5vw, 40px); font-weight: 800; letter-spacing: -.02em; line-height: 1.2;
-      background: linear-gradient(135deg, var(--navy), var(--blue) 55%, var(--purple));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .subtitle { color: var(--muted); margin-top: 12px; font-size: 16px; }
+    .shell { max-width: 700px; margin: 0 auto; padding: 0 20px; }
+    .hero { text-align: center; padding: 44px 0 10px; }
+    .hero h1 { font-size: clamp(26px, 4.5vw, 38px); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--navy); }
+    .ecg { display: block; width: 100%; height: 56px; margin: 6px 0 14px; }
+    .ecg path { fill: none; stroke: var(--red); stroke-opacity: .3; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .flash { list-style: none; margin-bottom: 16px; }
     .flash li {
-      display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px;
-      background: #fff1f4; border: 1px solid #ffd0da; color: var(--danger); font-size: 14px; font-weight: 500;
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px;
+      background: #fff1f4; border: 2px solid var(--red); color: var(--red); font-size: 14px; font-weight: 600;
     }
-    .flash-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); flex-shrink: 0; }
+    .flash-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
 
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px;
-      box-shadow: 0 24px 60px -34px rgba(13,43,107,.45); position: relative; overflow: hidden;
-    }
-    .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--grad); }
+    .card { background: #fff; border: 2px solid var(--navy); border-top: 8px solid var(--blue); border-radius: 14px; padding: 28px; }
 
     .dropzone {
       display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-      padding: 44px 20px; cursor: pointer; border-radius: 18px;
-      border: 2px dashed rgba(29,111,242,.35); background: rgba(29,111,242,.035);
-      transition: border-color .15s, background .15s, transform .15s;
+      padding: 46px 20px; cursor: pointer; border-radius: 12px;
+      border: 3px dashed var(--blue); background: #f3f8ff; transition: border-color .15s, background .15s;
     }
-    .dropzone:hover, .dropzone.drag { border-color: var(--purple); background: rgba(124,58,237,.06); transform: translateY(-1px); }
-    .dropzone-icon {
-      width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; color: #fff;
-      background: var(--grad); margin-bottom: 8px; box-shadow: 0 12px 26px -12px rgba(29,111,242,.7);
-    }
+    .dropzone:hover, .dropzone.drag { border-color: var(--red); background: #fff1f4; }
+    .dropzone-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--red); margin-bottom: 8px; }
     .dropzone-title { font-weight: 700; font-size: 17px; color: var(--navy); }
     .dropzone-sub { font-size: 13.5px; color: var(--muted); }
-    .file-chip {
-      margin-top: 12px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      color: var(--navy); background: #fff; border: 1px solid rgba(29,111,242,.3); word-break: break-all;
-    }
+    .file-chip { margin-top: 12px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; background: var(--green); word-break: break-all; }
     .file-chip[hidden] { display: none; }
 
-    .field-errors { list-style: none; margin-top: 12px; color: var(--danger); font-size: 13.5px; font-weight: 500; }
+    .field-errors { list-style: none; margin-top: 12px; color: var(--red); font-size: 13.5px; font-weight: 600; }
 
     .submit-btn {
       width: 100%; margin-top: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 15px; border: 0; border-radius: 14px; cursor: pointer;
-      font: 700 16px 'Inter', sans-serif; color: #fff; background: var(--grad);
-      box-shadow: 0 14px 30px -14px rgba(29,111,242,.8); transition: transform .15s, box-shadow .15s, opacity .15s;
+      padding: 15px; border: 0; border-radius: 10px; cursor: pointer;
+      font: 700 16px 'Inter', sans-serif; color: #fff; background: var(--blue); transition: background .15s, opacity .15s;
     }
-    .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 34px -14px rgba(124,58,237,.8); }
-    .submit-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .submit-btn:hover:not(:disabled) { background: var(--navy); }
+    .submit-btn:disabled { opacity: .4; cursor: not-allowed; }
 
     .foot { text-align: center; padding: 32px 0 40px; font-size: 13px; color: var(--muted); }
 
@@ -107,22 +81,25 @@
   </style>
 </head>
 <body>
-  <div class="bg-grid"></div>
 
-  <main class="shell">
-    <header class="topbar">
+  <header class="topbar">
+    <div class="topbar-in">
       <a href="{{ url_for('home') }}" class="brand" aria-label="HemaDx AI Home">
         <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="HemaDx AI" onerror="this.style.display='none'">
         <span class="brand-divider"></span>
         <img class="bmu" src="{{ url_for('static', filename='img/logo2.png') }}" alt="Bangladesh Medical University" onerror="this.style.display='none'">
       </a>
       <span class="badge">ML Diagnostics Engine</span>
-    </header>
+    </div>
+  </header>
 
+  <main class="shell">
     <section class="hero">
       <h1>Immunophenotyping Report Analyzer</h1>
-      <p class="subtitle">PDF আপলোড করুন — Tube 001 &amp; Tube 002 মার্কার এগ্রিগেশন এবং লিনিয়েজ ইন্টারপ্রিটেশন কয়েক সেকেন্ডে পান।</p>
     </section>
+    <svg class="ecg" viewBox="0 0 700 56" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 32 H150 L165 32 L178 10 L194 50 L208 4 L222 32 H400 L414 32 L426 18 L438 32 H520 L534 32 L546 10 L562 50 L576 4 L590 32 H700"/>
+    </svg>
 
     {% with messages = get_flashed_messages() %}
       {% if messages %}
@@ -135,19 +112,19 @@
     {% endwith %}
 
     <section class="card">
-      <form method="POST" action="{{ url_for('process') }}" enctype="multipart/form-data" novalidate>
+      <form id="uploadForm" method="POST" action="{{ url_for('process') }}" enctype="multipart/form-data" novalidate>
         {{ form.hidden_tag() }}
 
         <label for="report" class="dropzone" id="dropzone">
           <input type="file" name="report" id="report" accept="application/pdf" required hidden>
           <div class="dropzone-icon">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-              <path d="M12 16V4M12 4L7 9M12 4l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M12 16V4M12 4L7 9M12 4l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </div>
-          <span class="dropzone-title">PDF ফাইল এখানে ড্রপ করুন</span>
-          <span class="dropzone-sub">অথবা ক্লিক করে সিলেক্ট করুন · সর্বোচ্চ ৫ এমবি</span>
+          <span class="dropzone-title">Drop your PDF here</span>
+          <span class="dropzone-sub">or click to browse · Max 5 MB</span>
           <span class="file-chip" id="fileChip" hidden></span>
         </label>
 
@@ -172,6 +149,7 @@
   <script>
     (function () {
       const MAX_BYTES = 5 * 1024 * 1024;
+      const form = document.getElementById('uploadForm');
       const input = document.getElementById('report');
       const dropzone = document.getElementById('dropzone');
       const chip = document.getElementById('fileChip');
@@ -193,7 +171,7 @@
         if (!isValid(file)) {
           input.value = '';
           reset();
-          alert('শুধুমাত্র PDF ফাইল (সর্বোচ্চ ৫ এমবি) গ্রহণযোগ্য।');
+          alert('Only PDF files up to 5 MB are accepted.');
           return;
         }
         chip.textContent = file.name + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB';
@@ -211,15 +189,11 @@
       dropzone.addEventListener('drop', e => {
         dropzone.classList.remove('drag');
         const file = e.dataTransfer.files[0];
-        if (file && isValid(file)) {
-          input.files = e.dataTransfer.files;
-          showFile(file);
-        } else if (file) {
-          showFile(file);
-        }
+        if (file && isValid(file)) input.files = e.dataTransfer.files;
+        showFile(file);
       });
 
-      document.querySelector('form').addEventListener('submit', () => {
+      form.addEventListener('submit', () => {
         btn.disabled = true;
         btn.querySelector('span').textContent = 'Analyzing…';
       });

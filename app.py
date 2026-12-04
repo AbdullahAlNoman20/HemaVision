@@ -26,10 +26,10 @@ logger = logging.getLogger(__name__)
 
 class UploadForm(FlaskForm):
     report = FileField(
-        "Blood Test Report (PDF)",
+        "Flow Cytometry Report (PDF)",
         validators=[
-            FileRequired(message="ফাইল সিলেক্ট করুন।"),
-            FileAllowed(["pdf"], message="শুধুমাত্র PDF ফাইল আপলোড করা যাবে।"),
+            FileRequired(message="Please select a file."),
+            FileAllowed(["pdf"], message="Only PDF files are allowed."),
         ],
     )
 
@@ -39,7 +39,7 @@ DOCTOR_PROFILE = {
     "designation": "Associate Professor, Pediatric Hematology & Oncology",
     "institute": "Bangladesh Medical University",
     "location": "Shahbagh, Dhaka-1000, Bangladesh",
-    "photo": "/img/dr-momena-begum.png",
+    "photo": "img/dr-momena-begum.png",
     "expertise": [
         "Pediatric Leukaemia Diagnosis",
         "Flow Cytometry Immunophenotyping",
@@ -49,10 +49,10 @@ DOCTOR_PROFILE = {
 }
 
 COMING_SOON_SERVICES = [
-    {"title": "AI Radiology Assistant", "desc": "X-ray ও CT স্ক্যান বিশ্লেষণ", "icon": "scan"},
-    {"title": "Cardiology AI Screening", "desc": "ECG প্যাটার্ন রিস্ক ডিটেকশন", "icon": "heart"},
-    {"title": "Pathology Report AI", "desc": "হিস্টোপ্যাথলজি রিপোর্ট সহায়তা", "icon": "flask"},
-    {"title": "Genomics Insight Engine", "desc": "জেনেটিক মার্কার বিশ্লেষণ", "icon": "dna"},
+    {"title": "AI Radiology Assistant", "desc": "X-ray and CT scan analysis", "icon": "scan"},
+    {"title": "Cardiology AI Screening", "desc": "ECG pattern risk detection", "icon": "heart"},
+    {"title": "Pathology Report AI", "desc": "Histopathology report assistance", "icon": "flask"},
+    {"title": "Genomics Insight Engine", "desc": "Genetic marker analysis", "icon": "dna"},
 ]
 
 
@@ -76,14 +76,14 @@ def process():
     form = UploadForm()
 
     if not form.validate_on_submit():
-        flash("ফাইল ভ্যালিডেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।")
+        flash("File validation failed. Please try again.")
         return redirect(url_for("analyze"))
 
     file = form.report.data
     filename = secure_filename(file.filename)
 
     if not filename:
-        flash("অবৈধ ফাইলনেম।")
+        flash("Invalid file name.")
         return redirect(url_for("analyze"))
 
     safe_name = f"{uuid.uuid4().hex}_{filename}"
@@ -128,24 +128,25 @@ def process():
             .to_dict(orient="records")
         )
 
+        now = datetime.now()
         return render_template(
             "report.html",
             doctor=DOCTOR_PROFILE,
             markers=marker_summary,
             interpretation=interpretation,
-            report_id=f"BMU-HEM-{datetime.now().strftime('%Y%m%d')}",
-            report_date=datetime.now().strftime("%d %B %Y"),
+            report_id=f"BMU-HEM-{now.strftime('%Y%m%d-%H%M')}",
+            report_date=now.strftime("%d %B %Y"),
             chart_spec=json.dumps(chart_spec),
         )
 
     except PDFExtractionError as e:
         logger.warning("PDF extraction failed: %s", e)
-        flash("PDF থেকে ডেটা এক্সট্রাক্ট করা যায়নি। ফাইল ফরম্যাট চেক করুন।")
+        flash("Could not extract data from the PDF. Please upload a valid raw flow cytometry report.")
         return redirect(url_for("analyze"))
 
-    except Exception as e:
+    except Exception:
         logger.exception("Unexpected error while processing report")
-        flash(f"প্রসেসিং এর সময় একটি সমস্যা হয়েছে: {type(e).__name__}: {e}")
+        flash("Something went wrong while processing the report. Please try again.")
         return redirect(url_for("analyze"))
 
     finally:
@@ -155,7 +156,7 @@ def process():
 
 @app.errorhandler(413)
 def file_too_large(e):
-    flash("ফাইল সাইজ সীমার বাইরে (ম্যাক্স ৫ এমবি)।")
+    flash("File is too large (max 5 MB).")
     return redirect(url_for("analyze"))
 
 
