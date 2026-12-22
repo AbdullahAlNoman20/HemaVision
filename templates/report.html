@@ -391,25 +391,45 @@
         height: 20px;
         padding-top: 3px;
       }
-      .adv-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
+      .adv-box {
+        position: relative;
+        display: flow-root;
       }
-      .adv-input {
-        flex: 1;
-        min-width: 0;
-        min-height: 180px;
+      .adv-lines {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .adv-lines i {
+        display: block;
+        height: 30px;
+        border-bottom: 1px solid #aab3cc;
+      }
+      .adv-lines i:first-child {
+        margin-left: 72px;
+      }
+      .adv-mark {
+        float: left;
+        width: 62px;
+        height: 30px;
+        margin-right: 10px;
+        font-size: 32px;
+        font-weight: 700;
         line-height: 30px;
+        color: var(--purple);
+      }
+      .adv-text {
+        position: relative;
+        min-height: 180px;
         font-size: 14px;
+        line-height: 30px;
         outline: none;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-        background: repeating-linear-gradient(
-          to bottom,
-          transparent 0 29px,
-          #aab3cc 29px 30px
-        );
       }
       .adv-label {
         font-size: 38px;
@@ -826,10 +846,13 @@
             DOCTOR'S NOTES / RECOMMENDATIONS FOR PATIENT
           </div>
           <div class="rx-body">
-            <div class="adv-row">
-              <span class="adv-label">Adv.</span>
+            <div class="adv-box">
+              <div class="adv-lines" aria-hidden="true">
+                {% for _ in range(40) %}<i></i>{% endfor %}
+              </div>
+              <span class="adv-mark">Adv.</span>
               <div
-                class="adv-input"
+                class="adv-text"
                 contenteditable="plaintext-only"
                 role="textbox"
                 aria-multiline="true"
