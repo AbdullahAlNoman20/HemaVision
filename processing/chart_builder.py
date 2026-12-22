@@ -75,7 +75,7 @@ def build_vega_lite_spec(combined_df: pd.DataFrame) -> dict:
 
     spec = {
         "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-        "title": "Combined Results of Tube 01 and Tube 02",
+        "title": "Results of Tube 01 and Tube 02",
         "width": "container",
         "background": "white",
         "layer": [

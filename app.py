@@ -40,13 +40,31 @@ DOCTOR_PROFILE = {
     "institute": "Bangladesh Medical University",
     "location": "Shahbagh, Dhaka-1000, Bangladesh",
     "photo": "img/dr-momena-begum.png",
-    "expertise": [
-        "Pediatric Leukaemia Diagnosis",
-        "Flow Cytometry Immunophenotyping",
-        "Bone Marrow Failure Syndromes",
-        "Pediatric Hemato-Oncology Consultation",
-    ],
 }
+
+# To add a photo: put the file in static/img/ and set "photo": "img/<file>.png"
+CHAIRMAN_PROFILE = {
+    "name": "Prof. Dr. Md. Anwarul Karim",
+    "tag": "Department Chairman",
+    "designation": "Chairman",
+    "institute": "Pediatric Hematology and Oncology Department, BMU",
+    "photo": None,
+    "initials": "AK",
+}
+
+SCIENTIFIC_OFFICER_PROFILE = {
+    "name": "Layla Fatema",
+    "tag": "Scientific Officer",
+    "designation": "Deputy Chief Scientific Officer",
+    "photo": None,
+    "initials": "LF",
+}
+
+# Home page card order
+TEAM = [SCIENTIFIC_OFFICER_PROFILE, CHAIRMAN_PROFILE, DOCTOR_PROFILE]
+
+# Report signature order: left, middle, right
+SIGNATORIES = [SCIENTIFIC_OFFICER_PROFILE, CHAIRMAN_PROFILE, DOCTOR_PROFILE]
 
 COMING_SOON_SERVICES = [
     {"title": "AI Radiology Assistant", "desc": "X-ray and CT scan analysis", "icon": "scan"},
@@ -56,11 +74,25 @@ COMING_SOON_SERVICES = [
 ]
 
 
+def extract_blast_percent(df: pd.DataFrame) -> str:
+    # Uses the first gate whose name contains "blast"; takes its last percentage (%Total)
+    rows = df[df["Name"].str.contains("blast", case=False, na=False)]
+    if rows.empty:
+        return ""
+
+    values = pd.to_numeric(rows.iloc[0][["%Parent", "%Grandparent", "%Total"]], errors="coerce").dropna()
+    if values.empty or not 0 <= values.iloc[-1] <= 100:
+        return ""
+
+    return f"{values.iloc[-1]:.2f}"
+
+
 @app.route("/", methods=["GET"])
 def home():
     return render_template(
         "home.html",
         doctor=DOCTOR_PROFILE,
+        team=TEAM,
         services=COMING_SOON_SERVICES,
     )
 
@@ -98,10 +130,10 @@ def process():
         tube1 = aggregate_tube(
             raw_df,
             tube_prefix="Tube_001",
-            marker_groups=[
-                ("CD79a PE-A", "CD19 PE-Cy7-A"),
+                        marker_groups=[
                 ("CD7 APC-A", "cyCD3 V450-A"),
                 ("Anti-MPO FITC-A", "CD34 PerCP-Cy5.5-A"),
+                ("CD79a PE-A", "CD19 PE-Cy7-A"),
             ],
             tube_label="Tube 001",
         )
@@ -132,9 +164,12 @@ def process():
         return render_template(
             "report.html",
             doctor=DOCTOR_PROFILE,
+            signatories=SIGNATORIES,
             markers=marker_summary,
             interpretation=interpretation,
             report_id=f"BMU-HEM-{now.strftime('%Y%m%d-%H%M')}",
+            patient_id=f"BMU-PT-{now.strftime('%Y%m%d-%H%M')}",
+            blast_percent=extract_blast_percent(raw_df),
             report_date=now.strftime("%d %B %Y"),
             chart_spec=json.dumps(chart_spec),
         )

@@ -1,193 +1,468 @@
 <!-- templates/home.html -->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HemaDx AI — Smarter Hematology Diagnostics</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --navy: #0b2a6b;
-      --blue: #1565d8;
-      --red: #e11d48;
-      --green: #0f9d58;
-      --orange: #f59e0b;
-      --purple: #7e3ff2;
-      --teal: #0891b2;
-      --ink: #0f1b3d;
-      --muted: #5b6785;
-      --line: #e3e8f4;
-      --grid: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M8 0V40M16 0V40M24 0V40M32 0V40M0 8H40M0 16H40M0 24H40M0 32H40' fill='none' stroke='%23fff1f4' stroke-width='1'/%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23fde2e8' stroke-width='1'/%3E%3C/svg%3E");
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', system-ui, sans-serif; color: var(--ink);
-      background: #fff var(--grid); line-height: 1.6; -webkit-font-smoothing: antialiased;
-    }
-    a { text-decoration: none; color: inherit; }
-    img { mix-blend-mode: multiply; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HemaDx AI — Smarter Hematology Diagnostics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #0b2a6b;
+        --blue: #1565d8;
+        --red: #e11d48;
+        --green: #0f9d58;
+        --orange: #f59e0b;
+        --purple: #7e3ff2;
+        --teal: #0891b2;
+        --ink: #0f1b3d;
+        --muted: #5b6785;
+        --line: #e3e8f4;
+        --grid: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M8 0V40M16 0V40M24 0V40M32 0V40M0 8H40M0 16H40M0 24H40M0 32H40' fill='none' stroke='%23fff1f4' stroke-width='1'/%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23fde2e8' stroke-width='1'/%3E%3C/svg%3E");
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--ink);
+        background: #fff var(--grid);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      img {
+        mix-blend-mode: multiply;
+      }
 
-    .topbar { background: #fff; border-bottom: 4px solid var(--red); }
-    .topbar-in {
-      max-width: 1120px; margin: 0 auto; padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 16px; }
-    .brand img { height: 52px; width: auto; display: block; }
-    .brand-divider { width: 2px; height: 34px; background: var(--line); }
-    .nav-cta {
-      background: var(--red); color: #fff; font-weight: 700; font-size: 14px;
-      padding: 10px 22px; border-radius: 8px; transition: background .15s;
-    }
-    .nav-cta:hover { background: var(--navy); }
+      .topbar {
+        background: #fff;
+        border-bottom: 4px solid var(--red);
+      }
+      .topbar-in {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 12px 24px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 16px;
+      }
+      .topbar-in .nav-cta {
+        justify-self: end;
+      }
+      .topbar-title {
+        text-align: center;
+        font-size: clamp(18px, 2.4vw, 26px);
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--navy);
+      }
+      .topbar-title span {
+        color: var(--red);
+      }
+      @media (max-width: 860px) {
+        .topbar-in {
+          grid-template-columns: auto auto;
+          justify-content: space-between;
+        }
+        .topbar-title {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .brand img {
+        height: 52px;
+        width: auto;
+        display: block;
+      }
+      .brand-divider {
+        width: 2px;
+        height: 34px;
+        background: var(--line);
+      }
+      .nav-cta {
+        background: var(--red);
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 10px 22px;
+        border-radius: 8px;
+        transition: background 0.15s;
+      }
+      .nav-cta:hover {
+        background: var(--navy);
+      }
 
-    .banner { border-bottom: 1px solid var(--line); background: rgba(255,255,255,.7); }
-    .banner-in { max-width: 880px; margin: 0 auto; padding: 64px 24px 40px; text-align: center; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-      color: var(--red); background: #fff; border: 2px solid var(--red);
-    }
-    .banner h1 {
-      font-size: clamp(30px, 5vw, 50px); line-height: 1.15; font-weight: 800;
-      margin: 22px 0 26px; letter-spacing: -.02em; color: var(--navy);
-    }
-    .banner h1 span { color: var(--blue); }
-    .hero-cta {
-      display: inline-flex; align-items: center; gap: 10px;
-      background: var(--blue); color: #fff; font-weight: 700; font-size: 16px;
-      padding: 14px 30px; border-radius: 10px; transition: background .15s;
-    }
-    .hero-cta:hover { background: var(--navy); }
+      .banner {
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .banner-in {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 64px 24px 40px;
+        text-align: center;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--red);
+        background: #fff;
+        border: 2px solid var(--red);
+      }
+      .banner h1 {
+        font-size: clamp(30px, 5vw, 50px);
+        line-height: 1.15;
+        font-weight: 800;
+        margin: 22px 0 26px;
+        letter-spacing: -0.02em;
+        color: var(--navy);
+      }
+      .banner h1 span {
+        color: var(--blue);
+      }
+      .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--blue);
+        color: #fff;
+        font-weight: 700;
+        font-size: 16px;
+        padding: 14px 30px;
+        border-radius: 10px;
+        transition: background 0.15s;
+      }
+      .hero-cta:hover {
+        background: var(--navy);
+      }
 
-    .ecg { display: block; width: 100%; height: 70px; margin-top: 30px; }
-    .ecg path {
-      fill: none; stroke: var(--red); stroke-opacity: .3; stroke-width: 2;
-      stroke-linecap: round; stroke-linejoin: round;
-      stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 4s linear infinite;
-    }
-    @keyframes draw { 0% { stroke-dashoffset: 1400; } 70%, 100% { stroke-dashoffset: 0; } }
+      .ecg {
+        display: block;
+        width: 100%;
+        height: 70px;
+        margin-top: 30px;
+      }
+      .ecg path {
+        fill: none;
+        stroke: var(--red);
+        stroke-opacity: 0.3;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1400;
+        stroke-dashoffset: 1400;
+        animation: draw 4s linear infinite;
+      }
+      @keyframes draw {
+        0% {
+          stroke-dashoffset: 1400;
+        }
+        70%,
+        100% {
+          stroke-dashoffset: 0;
+        }
+      }
 
-    .doctor-section, .services-section { max-width: 1120px; margin: 0 auto; padding: 44px 24px 8px; }
-    .doctor-card {
-      display: flex; gap: 28px; align-items: center; background: #fff;
-      border: 2px solid var(--navy); border-left: 10px solid var(--red); border-radius: 12px; padding: 24px;
-    }
-    .doctor-photo { width: 130px; height: 130px; border-radius: 12px; object-fit: cover; flex-shrink: 0; border: 3px solid var(--blue); }
-    .doctor-tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
-    .doctor-info h2 { font-size: 26px; color: var(--navy); margin: 4px 0; }
-    .doctor-designation { font-weight: 600; color: var(--purple); }
-    .doctor-institute { color: var(--muted); font-size: 14px; margin-top: 2px; }
-    .expertise-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .expertise-chip { font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; color: #fff; }
-    .expertise-chip:nth-child(4n+1) { background: var(--blue); }
-    .expertise-chip:nth-child(4n+2) { background: var(--green); }
-    .expertise-chip:nth-child(4n+3) { background: var(--purple); }
-    .expertise-chip:nth-child(4n+4) { background: var(--teal); }
+      .doctor-section,
+      .services-section {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 44px 24px 8px;
+      }
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .doctor-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        background: #fff;
+        border: 2px solid var(--navy);
+        border-top: 6px solid var(--red);
+        border-radius: 12px;
+        padding: 18px 14px;
+      }
+      .doctor-photo {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 3px solid var(--blue);
+      }
+      .doctor-initials {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--blue);
+        background: #f5f8ff;
+      }
+      .doctor-info h2 {
+        font-size: 15px;
+        line-height: 1.35;
+        color: var(--navy);
+        margin: 10px 0 4px;
+      }
+      .doctor-designation {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--purple);
+      }
+      .doctor-institute {
+        color: var(--muted);
+        font-size: 11.5px;
+        margin-top: 4px;
+      }
 
-    .section-title { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
-    .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-    .service-card {
-      position: relative; background: #fff; border: 2px solid var(--line);
-      border-top: 6px solid var(--line); border-radius: 12px; padding: 20px 22px 22px;
-    }
-    .service-card:nth-child(5n+2) { border-top-color: var(--orange); }
-    .service-card:nth-child(5n+3) { border-top-color: var(--purple); }
-    .service-card:nth-child(5n+4) { border-top-color: var(--teal); }
-    .service-card:nth-child(5n+5) { border-top-color: var(--green); }
-    .service-card.live { border-color: var(--red); border-top-color: var(--red); }
-    .service-status { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
-    .live-status { color: var(--green); margin-left: 16px; }
-    .live-dot { position: absolute; top: 31px; left: 22px; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
-    .service-card h3 { font-size: 17px; color: var(--navy); margin: 10px 0 6px; }
-    .service-card p { font-size: 14px; color: var(--muted); }
-    .service-link { display: inline-block; margin-top: 14px; font-weight: 700; font-size: 14px; color: var(--red); }
+      .section-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--navy);
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 16px;
+      }
+      .service-card {
+        position: relative;
+        background: #fff;
+        border: 2px solid var(--line);
+        border-top: 6px solid var(--line);
+        border-radius: 12px;
+        padding: 20px 22px 22px;
+      }
+      .service-card:nth-child(5n + 2) {
+        border-top-color: var(--orange);
+      }
+      .service-card:nth-child(5n + 3) {
+        border-top-color: var(--purple);
+      }
+      .service-card:nth-child(5n + 4) {
+        border-top-color: var(--teal);
+      }
+      .service-card:nth-child(5n + 5) {
+        border-top-color: var(--green);
+      }
+      .service-card.live {
+        border-color: var(--red);
+        border-top-color: var(--red);
+      }
+      .service-status {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      .live-status {
+        color: var(--green);
+        margin-left: 16px;
+      }
+      .live-dot {
+        position: absolute;
+        top: 31px;
+        left: 22px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      .service-card h3 {
+        font-size: 17px;
+        color: var(--navy);
+        margin: 10px 0 6px;
+      }
+      .service-card p {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .service-link {
+        display: inline-block;
+        margin-top: 14px;
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--red);
+      }
 
-    .foot { text-align: center; padding: 40px 24px 44px; color: var(--muted); font-size: 13px; }
+      .foot {
+        text-align: center;
+        padding: 40px 24px 44px;
+        color: var(--muted);
+        font-size: 13px;
+      }
 
-    @media (max-width: 640px) {
-      .doctor-card { flex-direction: column; text-align: center; }
-      .expertise-list { justify-content: center; }
-      .brand-divider, .brand img.bmu { display: none; }
-    }
-  </style>
-</head>
-<body>
-
-  <header class="topbar">
-    <div class="topbar-in">
-      <a href="{{ url_for('home') }}" class="brand" aria-label="HemaDx AI Home">
-        <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="HemaDx AI" onerror="this.style.display='none'">
-        <span class="brand-divider"></span>
-        <img class="bmu" src="{{ url_for('static', filename='img/logo2.png') }}" alt="Bangladesh Medical University" onerror="this.style.display='none'">
-      </a>
-      <a href="{{ url_for('analyze') }}" class="nav-cta">Live Analyzer</a>
-    </div>
-  </header>
-
-  <section class="banner">
-    <div class="banner-in">
-      <span class="badge">
-        <svg width="12" height="16" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0C19 10 12 2 12 2z" fill="#e11d48"/></svg>
-        Smarter Hematology Diagnostics
-      </span>
-      <h1>Dr. Momena Begum's<br><span>AI-Powered Hematology Suite</span></h1>
-      <a href="{{ url_for('analyze') }}" class="hero-cta">
-        <span>Analyze a Report with HemaDx AI</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <svg class="ecg" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 40 H180 L200 40 L215 12 L235 62 L252 4 L270 40 H420 L440 40 L455 22 L470 40 H620 L640 40 L655 12 L675 62 L692 4 L710 40 H860 L880 40 L895 22 L910 40 H1000"/>
-      </svg>
-    </div>
-  </section>
-
-  <section class="doctor-section">
-    <div class="doctor-card">
-      <img src="{{ url_for('static', filename=doctor.photo) }}" alt="{{ doctor.name }}" class="doctor-photo" onerror="this.style.display='none'">
-      <div class="doctor-info">
-        <span class="doctor-tag">Lead Clinical Expert</span>
-        <h2>{{ doctor.name }}</h2>
-        <p class="doctor-designation">{{ doctor.designation }}</p>
-        <p class="doctor-institute">{{ doctor.institute }} · {{ doctor.location }}</p>
-        <div class="expertise-list">
-          {% for item in doctor.expertise %}
-            <span class="expertise-chip">{{ item }}</span>
-          {% endfor %}
+      @media (max-width: 640px) {
+        .team-grid {
+          grid-template-columns: 1fr;
+        }
+        .brand-divider,
+        .brand img.bmu {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <a
+          href="{{ url_for('home') }}"
+          class="brand"
+          aria-label="HemaDx AI Home"
+        >
+          <img
+            src="{{ url_for('static', filename='img/logo.png') }}"
+            alt="HemaDx AI"
+            onerror="this.style.display = 'none'"
+          />
+          <span class="brand-divider"></span>
+          <img
+            class="bmu"
+            src="{{ url_for('static', filename='img/logo2.png') }}"
+            alt="Bangladesh Medical University"
+            onerror="this.style.display = 'none'"
+          />
+        </a>
+        <div class="topbar-title">
+          Bangladesh Medical University <span>HemaDx AI</span>
         </div>
+        <a href="{{ url_for('analyze') }}" class="nav-cta">Live Analyzer</a>
       </div>
-    </div>
-  </section>
+    </header>
 
-  <section class="services-section">
-    <h2 class="section-title">
-      <svg width="20" height="26" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0C19 10 12 2 12 2z" fill="#e11d48"/></svg>
-      Medical AI Services
-    </h2>
-    <div class="services-grid">
-      <div class="service-card live">
-        <span class="live-dot"></span>
-        <span class="service-status live-status">LIVE NOW</span>
-        <h3>HemaDx AI — Immunophenotyping</h3>
-        <p>Automated leukaemia lineage interpretation from flow cytometry reports.</p>
-        <a href="{{ url_for('analyze') }}" class="service-link">Try Now →</a>
+    <section class="banner">
+      <div class="banner-in">
+        <span class="badge">
+          <svg width="12" height="16" viewBox="0 0 24 24">
+            <path
+              d="M12 2C12 2 5 10 5 15a7 7 0 0014 0C19 10 12 2 12 2z"
+              fill="#e11d48"
+            />
+          </svg>
+          Smarter Hematology Diagnostics
+        </span>
+        <h1><span>AI-Powered Hematology Suite</span></h1>
+        <a href="{{ url_for('analyze') }}" class="hero-cta">
+          <span>Analyze a Report with HemaDx AI</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 12h14M13 6l6 6-6 6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+        <svg
+          class="ecg"
+          viewBox="0 0 1000 70"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 40 H180 L200 40 L215 12 L235 62 L252 4 L270 40 H420 L440 40 L455 22 L470 40 H620 L640 40 L655 12 L675 62 L692 4 L710 40 H860 L880 40 L895 22 L910 40 H1000"
+          />
+        </svg>
       </div>
+    </section>
 
-      {% for s in services %}
-      <div class="service-card">
-        <span class="service-status">COMING SOON</span>
-        <h3>{{ s.title }}</h3>
-        <p>{{ s.desc }}</p>
+    <section class="doctor-section">
+      <div class="team-grid">
+        {% for d in team %}
+        <div class="doctor-card">
+          {% if d.photo %}
+          <img
+            src="{{ url_for('static', filename=d.photo) }}"
+            alt="{{ d.name }}"
+            class="doctor-photo"
+            onerror="this.style.display = 'none'"
+          />
+          {% else %}
+          <div class="doctor-photo doctor-initials" aria-hidden="true">
+            {{ d.initials }}
+          </div>
+          {% endif %}
+          <div class="doctor-info">
+            <h2>{{ d.name }}</h2>
+            <p class="doctor-designation">{{ d.designation }}</p>
+            <p class="doctor-institute">
+              {{ doctor.institute }} · {{ doctor.location }}
+            </p>
+          </div>
+        </div>
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
-  </section>
+    </section>
 
-  <footer class="foot">
-    <span>© {{ doctor.institute }} · HemaDx AI · AI Diagnostic Platform</span>
-  </footer>
-</body>
+    <section class="services-section">
+      <h2 class="section-title">
+        <svg width="20" height="26" viewBox="0 0 24 24">
+          <path
+            d="M12 2C12 2 5 10 5 15a7 7 0 0014 0C19 10 12 2 12 2z"
+            fill="#e11d48"
+          />
+        </svg>
+        Medical AI Services
+      </h2>
+      <div class="services-grid">
+        <div class="service-card live">
+          <span class="live-dot"></span>
+          <span class="service-status live-status">LIVE NOW</span>
+          <h3>HemaDx AI — Immunophenotyping</h3>
+          <p>
+            Automated leukaemia lineage interpretation from flow cytometry
+            reports.
+          </p>
+          <a href="{{ url_for('analyze') }}" class="service-link">Try Now →</a>
+        </div>
+
+        {% for s in services %}
+        <div class="service-card">
+          <span class="service-status">COMING SOON</span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.desc }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>© {{ doctor.institute }} · HemaDx AI · AI Diagnostic Platform</span>
+    </footer>
+  </body>
 </html>
