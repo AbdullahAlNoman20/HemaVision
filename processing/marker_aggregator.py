@@ -1,26 +1,44 @@
-# processing/marker_aggregator.py
+# processing/marker_aggregator.py  (PURO FILE REPLACE)
 import pandas as pd
 
+from processing.pdf_extractor import PDFExtractionError
 
-def aggregate_tube(raw_df: pd.DataFrame, tube_prefix: str, marker_groups: list, tube_label: str) -> pd.DataFrame:
-    regions = [f"{tube_prefix}:UL", f"{tube_prefix}:UR", f"{tube_prefix}:LL", f"{tube_prefix}:LR"]
+QUADRANTS = ["UL", "UR", "LL", "LR"]
 
-    filtered = raw_df[raw_df["Name"].isin(regions)].copy()
-    filtered["%Parent"] = pd.to_numeric(filtered["%Parent"], errors="coerce").fillna(0)
-    filtered.reset_index(drop=True, inplace=True)
-    filtered["Group"] = filtered.index // 4
 
+def _quadrant_groups(stats: pd.DataFrame, tube: str) -> list:
+    rows = stats[stats["Name"].str.fullmatch(rf"{tube}:(UL|UR|LL|LR)")]
+    if rows.empty or len(rows) % 4:
+        raise PDFExtractionError(f"{tube} quadrant rows are incomplete.")
+
+    groups = []
+    for start in range(0, len(rows), 4):
+        group = rows.iloc[start:start + 4]
+        if [name.split(":")[1] for name in group["Name"]] != QUADRANTS:
+            raise PDFExtractionError(f"{tube} quadrant order is invalid.")
+        groups.append(group["%Parent"].tolist())
+    return groups
+
+
+def aggregate_markers(stats: pd.DataFrame, graphs: list) -> pd.DataFrame:
     results = []
 
-    for group_idx, (marker_a, marker_b) in enumerate(marker_groups):
-        group_df = filtered[filtered["Group"] == group_idx]
-        percent_map = dict(zip(group_df["Name"], group_df["%Parent"]))
+    for graph in graphs:
+        # match by the four values, never by row order
+        match = next(
+            (group for group in _quadrant_groups(stats, graph["tube"])
+             if all(abs(a - b) < 0.005 for a, b in zip(group, graph["values"]))),
+            None,
+        )
+        if match is None:
+            raise PDFExtractionError(
+                f"Cross-check failed for {graph['y']} / {graph['x']}."
+            )
 
-        ul = percent_map.get(f"{tube_prefix}:UL", 0)
-        ur = percent_map.get(f"{tube_prefix}:UR", 0)
-        lr = percent_map.get(f"{tube_prefix}:LR", 0)
+        ul, ur, _, lr = match
+        tube_label = graph["tube"].replace("_", " ")
+        results.append({"Marker": graph["y"], "Sum Percent": round(ul + ur, 2), "Tube": tube_label})
+        results.append({"Marker": graph["x"], "Sum Percent": round(ur + lr, 2), "Tube": tube_label})
 
-        results.append({"Marker": marker_a, "Sum Percent": ul + ur, "Tube": tube_label})
-        results.append({"Marker": marker_b, "Sum Percent": ur + lr, "Tube": tube_label})
-
-    return pd.DataFrame(results)
+    df = pd.DataFrame(results)
+    return df.sort_values("Tube", kind="stable").reset_index(drop=True)
